@@ -303,7 +303,7 @@ android {
 buildTypes {
 
     release {
-        isMinifyEnabled = false
+        isMinifyEnabled = true
         isShrinkResources = false
 
         // Evitar firma automática
