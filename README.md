@@ -1,4 +1,4 @@
-# Geode Android Launcher
+# Geode Android Launcher for Neo PS
 
 Launches a vanilla copy of Geometry Dash with the Geode loader added.
 
