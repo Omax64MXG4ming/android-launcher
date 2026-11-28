@@ -29,7 +29,7 @@ abstract class DownloadVersionMetadataTask : DefaultTask() {
         val downloadGeodeVersion = geodeVersion.get()
         val destinationFile = targetFile.get().asFile
 
-        val releaseUrl = "https://api.geode-sdk.org/v1/loader/versions/$downloadGeodeVersion"
+        val releaseUrl = "https://neops.x10.mx/api/loader/versions/$downloadGeodeVersion"
         URI.create(releaseUrl).toURL().openStream().use { response ->
             destinationFile.outputStream().use { destination ->
                 response.copyTo(destination)
@@ -104,7 +104,7 @@ abstract class DownloadAndUnzipGeodeTask : DownloadGeodeFileTask() {
         val downloadPlatform = platform.get()
         val destinationFile = targetFile.get().asFile
 
-        val tempOutput = this.downloadZip("https://github.com/geode-sdk/geode/releases/download/v$downloadGeodeVersion/geode-v$downloadGeodeVersion-$downloadPlatform.zip")
+        val tempOutput = this.downloadZip("https://github.com/Omax64MXG4ming/geodeLoader/releases/download/v$downloadGeodeVersion/geode-v$downloadGeodeVersion-$downloadPlatform.zip")
 
         val expectedFile = "Geode.$downloadPlatform.so"
 
@@ -141,7 +141,7 @@ abstract class DownloadAndUnzipGeodeResourcesTask : DownloadGeodeFileTask() {
     fun execute() {
         val downloadGeodeVersion = geodeVersion.get()
 
-        val tempOutput = this.downloadZip("https://github.com/geode-sdk/geode/releases/download/v$downloadGeodeVersion/resources.zip")
+        val tempOutput = this.downloadZip("https://github.com/Omax64MXG4ming/geodeLoader/releases/download/v$downloadGeodeVersion/resources.zip")
 
         val baseOutput = outputDir.get().asFile
         if (baseOutput.exists()) baseOutput.deleteRecursively()
@@ -300,17 +300,19 @@ android {
         }
     }
 
-    buildTypes {
-        release {
-            isMinifyEnabled = true
-            isShrinkResources = true
-
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
+buildTypes {
+    debug {
+        signingConfig = null
     }
+
+    release {
+        isMinifyEnabled = false
+        isShrinkResources = false
+
+        // Evitar firma automática
+        signingConfig = null
+    }
+}
     compileOptions {
         // enables a polyfill for java Instant on api levels < 26 (used for updater)
         isCoreLibraryDesugaringEnabled = true
