@@ -317,6 +317,7 @@ kotlin {
     compilerOptions {
         extraWarnings.set(true)
         javaParameters.set(false)
+        freeCompilerArgs.add("-Xno-source-debug-extension")
     }
 }
 
