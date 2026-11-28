@@ -313,6 +313,13 @@ buildTypes {
         signingConfig = null
     }
 }
+kotlin {
+    compilerOptions {
+        extraWarnings.set(true)
+        javaParameters.set(false)
+    }
+}
+
     compileOptions {
         // enables a polyfill for java Instant on api levels < 26 (used for updater)
         isCoreLibraryDesugaringEnabled = true
