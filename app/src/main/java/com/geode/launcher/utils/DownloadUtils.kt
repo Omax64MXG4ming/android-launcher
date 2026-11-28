@@ -89,9 +89,12 @@ object DownloadUtils {
 
         val responseCode = response.code
         if (responseCode != 200) {
-            response.close()
-            throw IOException("unexpected response ${response.code}")
-        }
+    val errorBody = response.body.string()
+    val errorMessage = "Download failed: HTTP $responseCode - $errorBody"
+
+    response.close()
+    throw IOException(errorMessage)
+}
 
         return response.body
     }
