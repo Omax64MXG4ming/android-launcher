@@ -3,11 +3,19 @@ name: Build launcher
 on:
   workflow_dispatch:
   push:
-    branches: '*'
+    branches: ['*']
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        config:
+          - name: Release
+            lower: release
+          - name: Debug
+            lower: debug
 
     steps:
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -22,28 +30,13 @@ jobs:
     - name: Fix gradle permissions
       run: chmod +x ./gradlew
 
-    # Build Standard Release WITHOUT signing
-    - name: Build project (standard unsigned)
+    - name: Build Standard APK
       run: |
-        ./gradlew app:assembleStandardRelease
+        ./gradlew app:assembleStandard${{ matrix.config.name }}
 
-    - name: Rename APKs
-      id: rename_apks
-      run: |
-        SHORT_SHA=${GITHUB_SHA::7}
-        APK_DIR="app/build/outputs/apk/standard/release"
-
-        mv "$APK_DIR/app-standard-universal-release.apk" \
-          "geode-launcher-unsigned-universal-$SHORT_SHA.apk"
-
-        mv "$APK_DIR/app-standard-armeabi-v7a-release.apk" \
-          "geode-launcher-unsigned-android32-$SHORT_SHA.apk"
-
-        mv "$APK_DIR/app-standard-arm64-v8a-release.apk" \
-          "geode-launcher-unsigned-android64-$SHORT_SHA.apk"
-      - name: Upload unsigned APKs
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
-        with:
-         name: geode-launcher-unsigned
-        path: app/build/outputs/apk/standard/release/*.apk
-         if-no-files-found: error
+    - name: Upload APKs
+      uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+      with:
+        name: geode-launcher-${{ matrix.config.lower }}
+        path: app/build/outputs/apk/standard/${{ matrix.config.lower }}/*.apk
+        if-no-files-found: error
