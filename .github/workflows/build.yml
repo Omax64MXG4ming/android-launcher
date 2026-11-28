@@ -24,7 +24,6 @@ jobs:
 
     runs-on: ubuntu-latest
 
-    steps:
       - name: Setup Java JDK
         uses: actions/upload-artifact@v4 # v5.2.0
         with:
