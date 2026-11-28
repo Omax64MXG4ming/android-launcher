@@ -41,11 +41,9 @@ jobs:
 
         mv "$APK_DIR/app-standard-arm64-v8a-release.apk" \
           "geode-launcher-unsigned-android64-$SHORT_SHA.apk"
-
-
-- name: Upload unsigned APKs
-  uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
-  with:
-    name: geode-launcher-unsigned
-    path: app/build/outputs/apk/standard/release/*.apk
-    if-no-files-found: error
+      - name: Upload unsigned APKs
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+         name: geode-launcher-unsigned
+        path: app/build/outputs/apk/standard/release/*.apk
+         if-no-files-found: error
