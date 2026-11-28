@@ -433,6 +433,22 @@ fun GeneralSettingsGroup() {
     }
 }
 
+
+fun openExternalLink(context: Context, url: String) {
+    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(
+            context,
+            "No se encontró una aplicación para abrir el enlace",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+}
+
+
 @Composable
 fun GameplaySettingsGroup() {
     val context = LocalContext.current
