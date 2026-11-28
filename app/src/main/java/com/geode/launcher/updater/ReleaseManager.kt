@@ -310,6 +310,7 @@ class ReleaseManager private constructor(
                 DownloadUtils.copyFile(outputFile, geodeFile)
             }
         } catch (e: Exception) {
+            Log.e("NeoPS-Downloader", "Download URL: ${releaseAsset.url}", e)
             sendError(e)
             return
         } finally {
