@@ -28,13 +28,13 @@ class ReleaseRepository(private val httpClient: OkHttpClient) {
         private const val GITHUB_RATELIMIT_REMAINING = "x-ratelimit-remaining"
         private const val GITHUB_RATELIMIT_RESET = "x-ratelimit-reset"
 
-        private const val GEODE_API_BASE = "https://neops.x10.mx/api/loader"
+        private const val GEODE_API_BASE = "https://neops.x10.mx/api"
     }
 
     private val userAgent = "okhttp/${OkHttp.VERSION} (launcher=${BuildConfig.VERSION_NAME};arch=${LaunchUtils.applicationArchitecture})"
 
     suspend fun getLatestLauncherRelease(): DownloadableLauncherRelease? {
-        val releasePath = "$GITHUB_API_BASE/repos/geode-sdk/android-launcher/releases/latest"
+        val releasePath = "$GITHUB_API_BASE/repos/omax64mxg4ming/Neo-PS/releases/latest"
 
         val url = URL(releasePath)
 
@@ -42,14 +42,14 @@ class ReleaseRepository(private val httpClient: OkHttpClient) {
     }
 
     suspend fun getLatestGeodeRelease(): DownloadableGitHubLoaderRelease? {
-        val releasePath = "$GITHUB_API_BASE/repos/geode-sdk/geode/releases/latest"
+        val releasePath = "$GITHUB_API_BASE/repos/omax64mxg4ming/geodeLoader/releases/latest"
         val url = URL(releasePath)
 
         return getReleaseByUrl(url)?.let(::DownloadableGitHubLoaderRelease)
     }
 
     suspend fun getReleaseByTag(tag: String): DownloadableGitHubLoaderRelease? {
-        val releasePath = "$GITHUB_API_BASE/repos/geode-sdk/geode/releases/tags/$tag"
+        val releasePath = "$GITHUB_API_BASE/repos/omax64mxg4ming/geodeLoader/releases/tags/$tag"
         val url = URL(releasePath)
 
         return getReleaseByUrl(url)?.let(::DownloadableGitHubLoaderRelease)
@@ -57,7 +57,7 @@ class ReleaseRepository(private val httpClient: OkHttpClient) {
 
     @OptIn(ExperimentalSerializationApi::class)
     suspend fun getLatestGeodePreRelease(): DownloadableGitHubLoaderRelease? {
-        val releasesUrl = "$GITHUB_API_BASE/repos/geode-sdk/geode/releases?per_page=2"
+        val releasesUrl = "$GITHUB_API_BASE/repos/omax64mxg4ming/geodeLoader/releases?per_page=2"
         val url = URL(releasesUrl)
 
         val request = Request.Builder()
