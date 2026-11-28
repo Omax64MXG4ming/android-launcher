@@ -34,8 +34,21 @@ jobs:
         distribution: temurin
         cache: gradle
 
-    - name: Generate keystore file
-      run: echo ${{secrets.KEYSTORE_FILE}} | base64 -d > ~/release.keystore
+- name: Generate keystore file
+  env:
+    KEYSTORE_FILE: ${{ secrets.KEYSTORE_FILE }}
+  run: |
+    if [ -z "$KEYSTORE_FILE" ]; then
+      echo "::error::KEYSTORE_FILE secret is missing"
+      exit 1
+    fi
+
+    echo "$KEYSTORE_FILE" | base64 --decode > ~/release.keystore
+
+    if [ ! -s ~/release.keystore ]; then
+      echo "::error::Keystore file is empty"
+      exit 1
+    fi
 
     - name: Fix gradle permissions
       run: chmod +x ./gradlew
@@ -44,7 +57,7 @@ jobs:
       if: ${{ matrix.config.flavor == 'standard' }}
       run: |
         ./gradlew app:assembleStandard${{ matrix.config.name }} \
-          -Pandroid.injected.signing.store.file="$HOME/release.keystore" \
+          -Pandroid.injected.signing.store.file="$HOME/release.p12"
           -Pandroid.injected.signing.store.password="${{secrets.KEYSTORE_PASSWORD}}" \
           -Pandroid.injected.signing.key.alias="${{secrets.KEY_ALIAS}}" \
           -Pandroid.injected.signing.key.password="${{secrets.KEY_PASSWORD}}"
