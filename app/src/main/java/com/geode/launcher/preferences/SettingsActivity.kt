@@ -695,7 +695,40 @@ fun AboutSettingsGroup(developerModeEnabled: Boolean) {
                 launcherButtonTapped = 0
             }
         }
+        
+        
+OptionsButton(
+    title = "Launcher GitHub",
+    description = "Visit the Neo Launcher repository",
+    onClick = {
+        openExternalLink(
+            context,
+            "https://github.com/Omax64MXG4ming/android-launcher"
+        )
+    }
+)
 
+OptionsButton(
+    title = "Discord",
+    description = "Join our community",
+    onClick = {
+        openExternalLink(
+            context,
+            "https://discord.gg/TdB33cAyMn"
+        )
+    }
+)
+
+OptionsButton(
+    title = "Neo PS | Dashboard",
+    description = "Enter to Dashboard site",
+    onClick = {
+        openExternalLink(
+            context,
+            "https://neops.x10.mx/dashboard"
+        )
+    }
+)
         if (showDeveloperDialog) {
             DeveloperModeDialog(
                 onDismiss = {
@@ -760,6 +793,9 @@ fun AboutSettingsGroup(developerModeEnabled: Boolean) {
                 displayInline = true
             )
         }
+        
+        
+        
     }
 }
 
