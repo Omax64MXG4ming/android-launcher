@@ -39,7 +39,7 @@ data class LoaderPlatformDownload(
 @Serializable
 data class LoaderDownload(
     val win: LoaderPlatformDownload,
-    val mac: LoaderPlatformDownload,
+    val mac: LoaderPlatformDownload? = null,
     val android32: LoaderPlatformDownload,
     val android64: LoaderPlatformDownload,
     val ios: LoaderPlatformDownload,
