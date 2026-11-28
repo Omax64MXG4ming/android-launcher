@@ -307,7 +307,7 @@ buildTypes {
 
     release {
         isMinifyEnabled = false
-        isShrinkResources = false
+        isShrinkResources = true
 
         // Evitar firma automática
         signingConfig = null
