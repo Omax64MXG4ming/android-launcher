@@ -5,3 +5,13 @@
 
 # note: if you're going to add more rules, consider the @Keep annotation
 # this should really only be kept to non-custom code
+# Conservar todas las clases del launcher
+-keep class com.geode.launcher.** {
+    *;
+}
+
+# Conservar los nombres de las clases y sus miembros
+-keepnames class com.geode.launcher.**
+
+# Conservar las anotaciones y metadatos
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable
