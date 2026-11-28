@@ -25,10 +25,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+     uses: actions/upload-artifact@v4  # v6.0.2
 
       - name: Setup Java JDK
-        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        uses: actions/upload-artifact@v4 # v5.2.0
         with:
           java-version: 21
           distribution: temurin
@@ -137,7 +137,7 @@ jobs:
           echo "path=$OUT_PATH" >> "$GITHUB_OUTPUT"
 
       - name: Upload release build
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@v4 # v7.0.0
         if: matrix.config.flavor == 'standard' && matrix.config.lower == 'release'
         with:
           name: geode-launcher-${{ matrix.config.lower }}
@@ -147,7 +147,7 @@ jobs:
             ${{ steps.rename_mappings.outputs.path }}
 
       - name: Upload debug build
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@v4 # v7.0.0
         if: matrix.config.flavor == 'standard' && matrix.config.lower == 'debug'
         with:
           name: geode-launcher-${{ matrix.config.lower }}
@@ -156,7 +156,7 @@ jobs:
             ${{ steps.rename_apk.outputs.path }}
 
       - name: Upload Google Play build
-        uses: actions/upload-artifact@bbbca2dd5a8dfeaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@v4 # v7.0.0
         if: matrix.config.flavor == 'googlePlay'
         with:
           name: geode-launcher-google-play
