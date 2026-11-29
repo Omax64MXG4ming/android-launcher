@@ -104,15 +104,29 @@ object BaseRobTopActivity {
         }
     }
 
-    @SuppressLint("HardwareIds")
-    @JvmStatic
-    fun getUserID(): String {
-        // this is how RobTop does it in 2.2, based on the meltdown leaks
-        val androidId = Settings.Secure.getString(me.get()?.contentResolver, Settings.Secure.ANDROID_ID)
-        return if ("9774d56d682e549c" != androidId) {
-            UUID.nameUUIDFromBytes(androidId.toByteArray()).toString()
-        } else return UUID.randomUUID().toString()
+@SuppressLint("HardwareIds")
+@JvmStatic
+fun getUserID(): String {
+    val activity = me.get()
+
+    val androidId = activity?.contentResolver?.let {
+        Settings.Secure.getString(
+            it,
+            Settings.Secure.ANDROID_ID
+        )
     }
+
+    val validAndroidId = androidId
+        ?.takeIf { it.isNotBlank() && it != "9774d56d682e549c" }
+
+    return if (validAndroidId != null) {
+        UUID.nameUUIDFromBytes(
+            validAndroidId.toByteArray(Charsets.UTF_8)
+        ).toString()
+    } else {
+        UUID.randomUUID().toString()
+    }
+}
 
     @JvmStatic
     fun isNetworkAvailable(): Boolean {
