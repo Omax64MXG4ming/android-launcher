@@ -204,11 +204,11 @@ class PreferenceUtils(private val sharedPreferences: SharedPreferences) {
             Key.LAST_LAUNCHER_UPDATE -> "PreferenceLastLauncherUpdate"
             Key.DISABLE_UPDATE_CACHE -> "PreferenceDisableUpdateCache"
             Key.PREBUNDLED_GEODE_MIGRATION_PERFORMED -> "PreferencePrebundledGeodeMigrationPerformed"
-            // Key.RELEASE_CHANNEL -> "PreferenceReleaseChannel"
-            // Key.LAST_DISMISSED_UPDATE -> "PreferenceLastDismissedUpdate"
-            // Key.FORCE_HRR -> "PreferenceForceHighRefreshRate"
-            // Key.DISABLE_REDESIGN -> "PreferenceDisableRedesign"
-            // Key.CUSTOM_SYMBOL_LIST -> "PreferenceCustomSymbolList"
+            Key.RELEASE_CHANNEL -> "PreferenceReleaseChannel"
+            Key.LAST_DISMISSED_UPDATE -> "PreferenceLastDismissedUpdate"
+            Key.FORCE_HRR -> "PreferenceForceHighRefreshRate"
+            Key.DISABLE_REDESIGN -> "PreferenceDisableRedesign"
+            Key.CUSTOM_SYMBOL_LIST -> "PreferenceCustomSymbolList"
         }
     }
 
