@@ -249,10 +249,10 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.geode.launcher"
+        applicationId = "omarstudios.neo_launcher"
         minSdk = 24
         targetSdk = 37
-        versionCode = 32
+        versionCode = 42
         versionName = "1.9.1"
 
         vectorDrawables {
