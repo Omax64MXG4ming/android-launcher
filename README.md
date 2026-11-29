@@ -1,7 +1,8 @@
 # Geode Android Launcher for Neo PS
 
 Launches a vanilla copy of Geometry Dash with the Geode loader added.
-
+* Changed Configuration for Neo PS Utils core
+* Fusion base build (this)
 ## Shortcut Links
 
 The launcher supports a handful of links as an escape hatch when the main functionality is impaired in some way (such as needing to prevent an automatic launch due to a crash).  
