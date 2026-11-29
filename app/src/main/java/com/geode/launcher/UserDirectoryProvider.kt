@@ -204,7 +204,7 @@ class UserDirectoryProvider : DocumentsProvider() {
 
     private fun getDocumentUri(parentDocumentId: String?): Uri {
         return DocumentsContract.buildChildDocumentsUri(
-            "${context!!.packageName}.user",
+            "omarstudios.neo_launcher.user",
             parentDocumentId
         )
     }
