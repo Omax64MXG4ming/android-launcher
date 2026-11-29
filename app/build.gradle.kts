@@ -291,6 +291,13 @@ android {
             buildConfigField("boolean", "GOOGLE_PLAY_BUILD", "false")
             buildConfigField("String", "PREBUNDLED_GEODE", "null")
         }
+
+        create("googlePlay") {
+            dimension = "distribution"
+            applicationId = "com.geode.launcher.play"
+            buildConfigField("boolean", "GOOGLE_PLAY_BUILD", "true")
+            buildConfigField("String", "PREBUNDLED_GEODE", "\"$currentGeodeVersion\"")
+        }
     }
 
 buildTypes {
@@ -298,6 +305,8 @@ buildTypes {
     release {
         isMinifyEnabled = true
         isShrinkResources = false
+
+        // Evitar firma automática
         signingConfig = null
     }
 }
