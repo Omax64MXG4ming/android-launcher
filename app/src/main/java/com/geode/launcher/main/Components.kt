@@ -27,11 +27,11 @@ import com.geode.launcher.utils.Constants
 import androidx.core.net.toUri
 
 fun onDownloadGame(context: Context) {
-    val appUrl = "https://play.google.com/store/apps/details?id=${Constants.PACKAGE_NAME}"
+    val appUrl = "https://github.com/Omax64MXG4ming/android-launcher"
     try {
         val intent = Intent(Intent.ACTION_VIEW).apply {
             data = appUrl.toUri()
-            setPackage("com.android.vending")
+            setPackage("com.android.browser")
         }
         context.startActivity(intent)
     } catch (_: ActivityNotFoundException) {
