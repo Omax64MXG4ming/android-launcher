@@ -159,17 +159,17 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
     }
 
     private fun tryLoadGame() {
-    val gdPackageInfo =
-        packageManager.getPackageInfo(Constants.PACKAGE_NAME, 0)
+        val gdPackageInfo = packageManager.getPackageInfo(Constants.PACKAGE_NAME, 0)
 
-    // Inicializar primero la Activity de RobTop
-    BaseRobTopActivity.setCurrentActivity(this)
-    setupRedirection(gdPackageInfo)
-    Cocos2dxHelper.init(this, this)
-    GeodeUtils.setContext(this)
-    GeodeUtils.setCapabilityListener(this)
-    tryLoadLibrary(gdPackageInfo, Constants.FMOD_LIB_NAME)
-    tryLoadLibrary(gdPackageInfo, Constants.COCOS_LIB_NAME)
+        setupRedirection(gdPackageInfo)
+
+        Cocos2dxHelper.init(this, this)
+
+        GeodeUtils.setContext(this)
+        GeodeUtils.setCapabilityListener(this)
+
+        tryLoadLibrary(gdPackageInfo, Constants.FMOD_LIB_NAME)
+        tryLoadLibrary(gdPackageInfo, Constants.COCOS_LIB_NAME)
 
         val gameVersionCode = GamePackageUtils.getGameVersionCode(packageManager)
         if (gameVersionCode >= 39L) {
