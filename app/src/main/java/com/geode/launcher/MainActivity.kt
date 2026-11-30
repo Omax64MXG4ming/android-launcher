@@ -109,6 +109,24 @@ import com.geode.launcher.preferences.CrashLogsActivity
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+// Automatically open crash logs after an unexpected game crash
+if (LaunchUtils.lastSessionCrashed(this)) {
+
+    // Consume the crash indicator to prevent reopening the logs
+    LaunchUtils.clearCrashIndicators(this)
+
+    // Open Geode crash logs
+    val crashIntent = Intent(
+        this,
+        CrashLogsActivity::class.java
+    )
+
+    startActivity(crashIntent)
+
+    finish()
+    return
+}
 
         val gdInstalled = GamePackageUtils.isGameInstalled(packageManager)
         val geodeInstalled = LaunchUtils.isGeodeInstalled(this)
