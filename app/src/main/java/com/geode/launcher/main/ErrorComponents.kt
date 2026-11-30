@@ -337,9 +337,9 @@ fun DownloadRecommendation(needsUniversal: Boolean, modifier: Modifier = Modifie
 
     val showDownload = remember { GamePackageUtils.showDownloadBadge(context.packageManager) }
 
-    val downloadBase = "https://github.com/geode-sdk/android-launcher/releases/download/$version"
-    val legacyDownloadUrl = "$downloadBase/geode-launcher-v$version-android32.apk"
-    val universalDownloadUrl = "$downloadBase/geode-launcher-v$version.apk"
+    val downloadBase = "https://github.com/omax64mxg4ming/android-launcher/releases/download/$version"
+    val legacyDownloadUrl = "$downloadBase/neo-launcher-v$version.apk"
+    val universalDownloadUrl = "$downloadBase/neo-launcher-v$version.apk"
 
     val downloadUrl = if (needsUniversal)
         universalDownloadUrl else legacyDownloadUrl
