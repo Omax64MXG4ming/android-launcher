@@ -104,6 +104,7 @@ import kotlinx.coroutines.launch
 import java.net.ConnectException
 import java.net.UnknownHostException
 import androidx.core.text.htmlEncode
+import com.geode.launcher.preferences.CrashLogsActivity
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
