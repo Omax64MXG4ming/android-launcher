@@ -119,6 +119,16 @@ object LaunchUtils {
         }
     }
 
+    
+fun clearCrashIndicators(context: Context) {
+    val crashDirectory = getCrashDirectory(context)
+
+    CRASH_INDICATOR_NAMES.forEach { name ->
+        File(crashDirectory, name).delete()
+    }
+}
+
+
     enum class LauncherError : Serializable {
         LINKER_NEEDS_64BIT,
         LINKER_NEEDS_32BIT,
