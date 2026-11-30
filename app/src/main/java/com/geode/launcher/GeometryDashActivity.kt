@@ -80,10 +80,10 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
     private var mScreenZoomFit = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        setupUIState()
-        FMOD.init(this)
+    super.onCreate(savedInstanceState)
 
-        super.onCreate(savedInstanceState)
+    setupUIState()
+    FMOD.init(this)
 
         // return back to main if Geometry Dash isn't found
         if (!GamePackageUtils.isGameInstalled(packageManager)) {
@@ -180,23 +180,34 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
 
         LauncherFix.performPatches()
 
+
         loadInternalMods()
 
+        // Initialize native game context BEFORE starting OpenGL.
+        setupPostLibraryLoad(gdPackageInfo)
+
+        // Create the Cocos2d-x view only after native setup.
         val baseView = createView()
+
         if (gameVersionCode >= 42L) {
             mGLSurfaceView?.sendNewCocosEvents = true
         }
 
-        if (!GeodeUtils.handleSafeArea && Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+        if (!GeodeUtils.handleSafeArea &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
+        ) {
             val frameLayoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
+
             val frameLayout = FrameLayout(this)
+
             frameLayout.layoutParams = frameLayoutParams
 
             frameLayout.setOnApplyWindowInsetsListener { v, insets ->
                 val displayInsets = insets.displayCutout
+
                 if (displayInsets != null) {
                     v.updatePadding(
                         left = displayInsets.safeInsetLeft,
@@ -206,12 +217,14 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
                     )
                 } else {
                     v.updatePadding(
-                        left = 0, top = 0, right = 0, bottom = 0
+                        left = 0,
+                        top = 0,
+                        right = 0,
+                        bottom = 0
                     )
                 }
 
                 Cocos2dxGLSurfaceView.onKeyboardInsets(insets)
-
                 WindowInsets.CONSUMED
             }
 
@@ -221,15 +234,14 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 baseView.setOnApplyWindowInsetsListener { view, insets ->
                     Cocos2dxGLSurfaceView.onKeyboardInsets(insets)
-                    return@setOnApplyWindowInsetsListener view.onApplyWindowInsets(insets)
+                    view.onApplyWindowInsets(insets)
                 }
             }
 
             setContentView(baseView)
         }
 
-        setupPostLibraryLoad(gdPackageInfo)
-
+        // Continue with the existing Geode loading code.
         val geodeFailed = try {
             loadGeodeLibrary()
             false
@@ -242,6 +254,7 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
         }
 
         setupNotificationView(baseView, geodeFailed)
+
     }
 
     private fun setupNotificationView(baseView: FrameLayout, geodeFailed: Boolean) {
