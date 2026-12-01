@@ -11,7 +11,7 @@ object Constants {
 
     // this value is hardcoded into GD
     @SuppressLint("SdCardPath")
-    const val GJ_DATA_DIR = "/data/data/${PACKAGE_NAME}"
+    const val GJ_DATA_DIR = "/storage/emulated/0/Android/media/${PACKAGE_NAME}"
 
     // anything below this version code is blocked from opening the game
     const val SUPPORTED_VERSION_CODE_MIN = 42L
