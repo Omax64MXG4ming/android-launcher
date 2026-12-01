@@ -302,16 +302,19 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
         }
     }
 
-    private fun setupPostLibraryLoad(packageInfo: PackageInfo) {
-        // call native functions after native libraries init
-        JniToCpp.setupHSSAssets(
-            packageInfo.applicationInfo!!.sourceDir,
-            Environment.getExternalStorageDirectory().absolutePath
-        )
-        Cocos2dxHelper.nativeSetApkPath(packageInfo.applicationInfo!!.sourceDir)
+private fun setupPostLibraryLoad(packageInfo: PackageInfo) {
+    // Inicializar la actividad ANTES de llamar a funciones nativas.
+    BaseRobTopActivity.setCurrentActivity(this)
 
-        BaseRobTopActivity.setCurrentActivity(this)
-    }
+    JniToCpp.setupHSSAssets(
+        packageInfo.applicationInfo!!.sourceDir,
+        Environment.getExternalStorageDirectory().absolutePath
+    )
+
+    Cocos2dxHelper.nativeSetApkPath(
+        packageInfo.applicationInfo!!.sourceDir
+    )
+}
 
     @SuppressLint("UnsafeDynamicallyLoadedCode")
     private fun tryLoadLibrary(packageInfo: PackageInfo, libraryName: String) {
