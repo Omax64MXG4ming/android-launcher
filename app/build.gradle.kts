@@ -253,7 +253,7 @@ android {
         minSdk = 24
         targetSdk = 37
         versionCode = 42
-        versionName = "1.9.1"
+        versionName = "22097"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -303,7 +303,7 @@ android {
 buildTypes {
 
     release {
-        isMinifyEnabled = true
+        isMinifyEnabled = false
         isShrinkResources = false
 
         // Evitar firma automática
