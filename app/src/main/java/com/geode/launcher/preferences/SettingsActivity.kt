@@ -657,6 +657,23 @@ fun AdvancedSettingsGroup(developerModeEnabled: Boolean, snackbarHostState: Snac
             }
         )
 
+        OptionsButton(
+            title = "Application Logs",
+            icon = {
+                Icon(
+                    painterResource(R.drawable.icon_description),
+                    contentDescription = null
+                )
+            },
+            onClick = {
+                val launchIntent = Intent(
+                    context,
+                    ApplicationLogsActivity::class.java
+                )
+                context.startActivity(launchIntent)
+            }
+        )
+
         BackupButton(snackbarHostState)
     }
 }
