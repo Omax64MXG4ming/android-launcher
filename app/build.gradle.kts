@@ -300,16 +300,21 @@ android {
         }
     }
 
-buildTypes {
 
+buildTypes {
     release {
         isMinifyEnabled = true
         isShrinkResources = false
 
-        // Evitar firma automática
+        proguardFiles(
+            getDefaultProguardFile("proguard-android-optimize.txt"),
+            "proguard-rules.pro"
+        )
+
         signingConfig = null
     }
 }
+
 kotlin {
     compilerOptions {
         extraWarnings.set(true)
