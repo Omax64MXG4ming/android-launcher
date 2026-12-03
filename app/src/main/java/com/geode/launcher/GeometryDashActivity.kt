@@ -80,10 +80,10 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
     private var mScreenZoomFit = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
+        setupUIState()
+        FMOD.init(this)
 
-    setupUIState()
-    FMOD.init(this)
+        super.onCreate(savedInstanceState)
 
         // return back to main if Geometry Dash isn't found
         if (!GamePackageUtils.isGameInstalled(packageManager)) {
@@ -171,8 +171,7 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
         tryLoadLibrary(gdPackageInfo, Constants.FMOD_LIB_NAME)
         tryLoadLibrary(gdPackageInfo, Constants.COCOS_LIB_NAME)
 
-        val gameVersionCode = GamePackageUtils.getGameVersionCode(packageManager)
-        if (gameVersionCode >= 39L) {
+        if (GamePackageUtils.getGameVersionCode(packageManager) >= 39L) {
             // this fix requires geode v3, which is 2.206+
             // there is a short period in which 2.206 users will still have geode v2, but whatever. ig
             LauncherFix.enableExceptionsRenaming()
@@ -180,34 +179,20 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
 
         LauncherFix.performPatches()
 
-
         loadInternalMods()
 
-        // Initialize native game context BEFORE starting OpenGL.
-        setupPostLibraryLoad(gdPackageInfo)
-
-        // Create the Cocos2d-x view only after native setup.
         val baseView = createView()
 
-        if (gameVersionCode >= 42L) {
-            mGLSurfaceView?.sendNewCocosEvents = true
-        }
-
-        if (!GeodeUtils.handleSafeArea &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
-        ) {
+        if (!GeodeUtils.handleSafeArea && Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
             val frameLayoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
-
             val frameLayout = FrameLayout(this)
-
             frameLayout.layoutParams = frameLayoutParams
 
             frameLayout.setOnApplyWindowInsetsListener { v, insets ->
                 val displayInsets = insets.displayCutout
-
                 if (displayInsets != null) {
                     v.updatePadding(
                         left = displayInsets.safeInsetLeft,
@@ -217,31 +202,20 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
                     )
                 } else {
                     v.updatePadding(
-                        left = 0,
-                        top = 0,
-                        right = 0,
-                        bottom = 0
+                        left = 0, top = 0, right = 0, bottom = 0
                     )
                 }
-
-                Cocos2dxGLSurfaceView.onKeyboardInsets(insets)
                 WindowInsets.CONSUMED
             }
 
             frameLayout.addView(baseView)
             setContentView(frameLayout)
         } else {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                baseView.setOnApplyWindowInsetsListener { view, insets ->
-                    Cocos2dxGLSurfaceView.onKeyboardInsets(insets)
-                    view.onApplyWindowInsets(insets)
-                }
-            }
-
             setContentView(baseView)
         }
 
-        // Continue with the existing Geode loading code.
+        setupPostLibraryLoad(gdPackageInfo)
+
         val geodeFailed = try {
             loadGeodeLibrary()
             false
@@ -254,7 +228,6 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
         }
 
         setupNotificationView(baseView, geodeFailed)
-
     }
 
     private fun setupNotificationView(baseView: FrameLayout, geodeFailed: Boolean) {
@@ -302,19 +275,16 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
         }
     }
 
-private fun setupPostLibraryLoad(packageInfo: PackageInfo) {
-    // Inicializar la actividad ANTES de llamar a funciones nativas.
-    BaseRobTopActivity.setCurrentActivity(this)
+    private fun setupPostLibraryLoad(packageInfo: PackageInfo) {
+        // call native functions after native libraries init
+        JniToCpp.setupHSSAssets(
+            packageInfo.applicationInfo!!.sourceDir,
+            Environment.getExternalStorageDirectory().absolutePath
+        )
+        Cocos2dxHelper.nativeSetApkPath(packageInfo.applicationInfo!!.sourceDir)
 
-    JniToCpp.setupHSSAssets(
-        packageInfo.applicationInfo!!.sourceDir,
-        Environment.getExternalStorageDirectory().absolutePath
-    )
-
-    Cocos2dxHelper.nativeSetApkPath(
-        packageInfo.applicationInfo!!.sourceDir
-    )
-}
+        BaseRobTopActivity.setCurrentActivity(this)
+    }
 
     @SuppressLint("UnsafeDynamicallyLoadedCode")
     private fun tryLoadLibrary(packageInfo: PackageInfo, libraryName: String) {
@@ -409,71 +379,54 @@ private fun setupPostLibraryLoad(packageInfo: PackageInfo) {
         return "$sourceDir!/lib/$architecture/"
     }
 
+    @SuppressLint("UnsafeDynamicallyLoadedCode")
     private fun loadGeodeLibrary() {
-        @Suppress("SENSELESS_COMPARISON")
-        if (BuildConfig.PREBUNDLED_GEODE != null) {
-            // attempt to load an externally provided Geode first
-            if (!loadExternalGeode()) {
-                copyGeodeResources()
-                System.loadLibrary("geode")
-            }
-        } else {
-            // Load Geode if exists
-            // bundling the object with the application allows for nicer backtraces
-            try {
-                // put libgeode.so in jniLibs/armeabi-v7a to get this
-                System.loadLibrary("geode")
+        // Load Geode if exists
+        // bundling the object with the application allows for nicer backtraces
+        try {
+            // put libgeode.so in jniLibs/armeabi-v7a to get this
+            System.loadLibrary("geode")
+            return
+        } catch (e: UnsatisfiedLinkError) {
+            // but users may prefer it stored with data
+            val geodeFilename = LaunchUtils.geodeFilename
+            val geodePath = File(filesDir.path, "launcher/$geodeFilename")
+            if (geodePath.exists()) {
+                System.load(geodePath.path)
                 return
-            } catch (e: UnsatisfiedLinkError) {
-                if (!loadExternalGeode()) {
-                    throw e
+            }
+
+            // you know zmx i have 0 clue what this does so im
+            // just gonna like copy the binary from external
+            // also i get 20 million permission denied errors
+            val externalGeodePath = LaunchUtils.getInstalledGeodePath(this)!!
+
+            val copiedPath = File(filesDir.path, "copied")
+            if (copiedPath.exists()) {
+                copiedPath.deleteRecursively()
+            }
+            copiedPath.mkdir()
+
+            val copiedGeodePath = File(copiedPath.path, "Geode.so")
+
+            if (externalGeodePath.exists()) {
+                DownloadUtils.copyFile(
+                    FileInputStream(externalGeodePath),
+                    FileOutputStream(copiedGeodePath)
+                )
+
+                if (copiedGeodePath.exists()) {
+                    // android 17 fix
+                    copiedGeodePath.setWritable(false)
+
+                    println("Loading Geode from ${externalGeodePath.name}")
+                    System.load(copiedGeodePath.path)
+                    return
                 }
             }
+
+            throw e
         }
-    }
-
-    @SuppressLint("UnsafeDynamicallyLoadedCode")
-    private fun loadExternalGeode(): Boolean {
-        // but users may prefer it stored with data
-        val geodeFilename = LaunchUtils.geodeFilename
-        val geodePath = File(filesDir.path, "launcher/$geodeFilename")
-        if (geodePath.exists()) {
-            println("Loading Geode from ${geodePath.path}")
-            System.load(geodePath.path)
-            return true
-        }
-
-        // you know zmx i have 0 clue what this does so im
-        // just gonna like copy the binary from external
-        // also i get 20 million permission denied errors
-        val externalGeodePath = LaunchUtils.getInstalledGeodePath(this)
-            ?: return false
-
-        val copiedPath = File(filesDir.path, "copied")
-        if (copiedPath.exists()) {
-            copiedPath.deleteRecursively()
-        }
-        copiedPath.mkdir()
-
-        val copiedGeodePath = File(copiedPath.path, "Geode.so")
-
-        if (externalGeodePath.exists()) {
-            DownloadUtils.copyFile(
-                FileInputStream(externalGeodePath),
-                FileOutputStream(copiedGeodePath)
-            )
-
-            if (copiedGeodePath.exists()) {
-                // android 17 fix
-                copiedGeodePath.setWritable(false)
-
-                println("Loading Geode from ${externalGeodePath.name}")
-                System.load(copiedGeodePath.path)
-                return true
-            }
-        }
-
-        return false
     }
 
     private fun createView(): FrameLayout {
@@ -526,10 +479,6 @@ private fun setupPostLibraryLoad(packageInfo: PackageInfo) {
 
         editText.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         glSurfaceView.cocos2dxEditText = editText
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            glSurfaceView.defaultFocusHighlightEnabled = false
-        }
 
         return frameLayout
     }
@@ -714,56 +663,6 @@ private fun setupPostLibraryLoad(packageInfo: PackageInfo) {
 
                 println("Copied internal mod $fileName")
             }
-        }
-    }
-
-    private fun copyGeodeResources() {
-        @Suppress("SENSELESS_COMPARISON")
-        if (BuildConfig.PREBUNDLED_GEODE == null) {
-            return
-        }
-
-        val resourcesDirectory = LaunchUtils.getGeodeResourcesDirectory(this)
-
-        val pathBase = "geode.loader"
-        val versionFilename = "version"
-
-        val bundledVersion = try {
-            assets.open("$pathBase/$versionFilename").bufferedReader().use {
-                it.readText()
-            }.trimEnd()
-        } catch (_: IOException) {
-            return
-        }
-
-        val versionFile = File(resourcesDirectory, versionFilename)
-        val resourcesVersion = if (versionFile.exists()) {
-            versionFile.readText().trimEnd()
-        } else null
-
-        if (bundledVersion == resourcesVersion) {
-            println("copyGeodeResources: found $resourcesVersion, expected $bundledVersion. No work needs to be done!")
-            return
-        }
-
-        if (resourcesDirectory.exists()) {
-            resourcesDirectory.deleteRecursively()
-        }
-        resourcesDirectory.mkdirs()
-
-        println("copyGeodeResources: found $resourcesVersion, expected $bundledVersion. Copying assets")
-
-        val fileListing = try {
-            assets.list(pathBase)
-        } catch (_: IOException) {
-            return
-        }
-
-        fileListing?.forEach { fileName ->
-            val resourceOutput = File(resourcesDirectory, fileName)
-
-            val resource = assets.open("$pathBase/$fileName")
-            DownloadUtils.copyFile(resource, resourceOutput.outputStream())
         }
     }
 
