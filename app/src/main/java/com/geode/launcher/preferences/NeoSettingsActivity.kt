@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 
 import com.geode.launcher.R
 import com.geode.launcher.preferences.components.OptionsButton
@@ -101,7 +102,7 @@ fun NeoSettingsScreen(
                     }
                 },
                 title = {
-                    Text("Neo PS Settings")
+                    Text("Extra Page")
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -119,36 +120,32 @@ fun NeoSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
 
-            OptionsGroup("Neo PS") {
+            OptionsGroup("Extra Page") {
+    OptionsButton(
+        title = "Neo PS Website",
+        description = "Visit the Neo PS website"
+    ) {
+        openExternalLink(
+            context,
+            "https://neops.x10.mx/"
+        )
+    }
 
-                OptionsButton(
-                    title = "Neo PS Website",
-                    description = "Visit the Neo PS website"
-                ) {
-                    val context = androidx.compose.ui.platform.LocalContext.current
-                    openExternalLink(
-                        context,
-                        "https://neops.x10.mx/"
-                    )
-                }
-
-                OptionsButton(
-                    title = "Neo PS Dashboard",
-                    description = "Open your Neo PS dashboard"
-                ) {
-                    val context = androidx.compose.ui.platform.LocalContext.current
-                    openExternalLink(
-                        context,
-                        "https://neops.x10.mx/dashboard"
-    
-                    )
-                }
-            }
+    OptionsButton(
+        title = "Neo PS Dashboard",
+        description = "Open your Neo PS dashboard"
+    ) {
+        openExternalLink(
+            context,
+            "https://neops.x10.mx/dashboard"
+        )
+    }
+}
 
             OptionsGroup("Launcher") {
 
                 SettingsCard(
-                    title = "Example setting",
+                    title = "Example setting 🦈",
                     preferenceKey = PreferenceUtils.Key.DEVELOPER_MODE
                 )
             }
