@@ -79,7 +79,7 @@ class NeoSettingsActivity : ComponentActivity() {
 fun NeoSettingsScreen(
     onBackPressedDispatcher: OnBackPressedDispatcher?
 ) {
-    val context = androidx.compose.ui.platform.LocalContext.current()
+    val context = androidx.compose.ui.platform.LocalContext.current
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
   
     Scaffold(
