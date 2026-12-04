@@ -348,11 +348,6 @@ fun onOpenDeveloperOptions(context: Context) {
     context.startActivity(launchIntent)
 }
 
-fun onOpenNeoSettings(context: Context) {
-    val launchIntent = Intent(context, NeoSettingsActivity::class.java)
-    context.startActivity(launchIntent)
-}
-
 @Composable
 fun DeveloperModeDialog(onDismiss: () -> Unit, onEnable: () -> Unit) {
     AlertDialog(
@@ -684,21 +679,6 @@ fun AdvancedSettingsGroup(developerModeEnabled: Boolean, snackbarHostState: Snac
 }
 
 @Composable
-fun NeoSettingsGroup() {
-    val context = LocalContext.current
-
-    OptionsGroup("Extra Page") {
-        OptionsButton(
-            title = "More Options",
-            description = "Uhh, idk what i do",
-            onClick = {
-                onOpenNeoSettings(context)
-            }
-        )
-    }
-}
-
-@Composable
 fun AboutSettingsGroup(developerModeEnabled: Boolean) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -732,6 +712,39 @@ fun AboutSettingsGroup(developerModeEnabled: Boolean) {
                 launcherButtonTapped = 0
             }
         }
+
+ OptionsButton(
+    title = "Launcher GitHub",
+    description = "Visit the Neo Launcher repository",
+    onClick = {
+        openExternalLink(
+            context,
+            "https://github.com/Omax64MXG4ming/android-launcher"
+        )
+    }
+)
+
+OptionsButton(
+    title = "Discord",
+    description = "Join our community",
+    onClick = {
+        openExternalLink(
+            context,
+            "https://discord.gg/TdB33cAyMn"
+        )
+    }
+)
+
+OptionsButton(
+    title = "Neo PS | Dashboard",
+    description = "Enter to Dashboard site",
+    onClick = {
+        openExternalLink(
+            context,
+            "https://neops.x10.mx/dashboard"
+        )
+    }
+)
 
         if (showDeveloperDialog) {
             DeveloperModeDialog(
