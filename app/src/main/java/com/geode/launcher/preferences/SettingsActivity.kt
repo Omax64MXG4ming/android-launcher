@@ -907,7 +907,6 @@ fun SettingsScreen(
                 val developerModeEnabled by PreferenceUtils.useBooleanPreference(PreferenceUtils.Key.DEVELOPER_MODE)
 
                 AdvancedSettingsGroup(developerModeEnabled, snackbarHostState)
-                NeoSettingsGroup()
                 AboutSettingsGroup(developerModeEnabled)
 
                 Spacer(Modifier.height(4.dp))
