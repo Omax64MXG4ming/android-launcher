@@ -1,6 +1,6 @@
 # Geode Android Launcher for Neo PS
 
-Launches a vanilla copy of Geometry Dash with the Geode loader added.
+Launches a vanilla copy of Neo PS with the Geode loader added.
 * Changed Configuration for Neo PS Utils core
 * Fusion base build (this)
 ## Shortcut Links
@@ -10,10 +10,10 @@ You can open these links by copying them into the URL bar in some browsers (like
 
 | Link                                        | Action                                                                   |
 |---------------------------------------------|--------------------------------------------------------------------------|
-| geode-launcher://main                       | Opens to the main activity, forces the user to explicitly confirm launch |
-| geode-launcher://main/launch                | Opens to the game after the launcher is finished checking for updates    | 
-| geode-launcher://main/launch?safe-mode=true | Opens to the game like before, but with safe mode enabled                |
-| geode-launcher://settings                   | Opens the main settings                                                  |
-| geode-launcher://developer-settings         | Opens the developer settings                                             |
-| geode-launcher://logs                       | Opens the application logs                                               |
-| geode-launcher://crashes                    | Opens the crash dumps viewer                                             |
+| neo-launcher://main                       | Opens to the main activity, forces the user to explicitly confirm launch |
+| neo-launcher://main/launch                | Opens to the game after the launcher is finished checking for updates    | 
+| neo-launcher://main/launch?safe-mode=true | Opens to the game like before, but with safe mode enabled                |
+| neo-launcher://settings                   | Opens the main settings                                                  |
+| neo-launcher://developer-settings         | Opens the developer settings                                             |
+| neo-launcher://logs                       | Opens the application logs                                               |
+| neo-launcher://crashes                    | Opens the crash dumps viewer                                             |
