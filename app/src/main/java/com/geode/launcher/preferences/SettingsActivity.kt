@@ -680,6 +680,7 @@ fun AdvancedSettingsGroup(developerModeEnabled: Boolean, snackbarHostState: Snac
 
 @Composable
 fun AboutSettingsGroup(developerModeEnabled: Boolean) {
+    var showChangelog by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val resources = LocalResources.current
     val currentRelease by PreferenceUtils.useStringPreference(PreferenceUtils.Key.CURRENT_VERSION_TAG)
@@ -687,7 +688,7 @@ fun AboutSettingsGroup(developerModeEnabled: Boolean) {
     OptionsGroup(stringResource(R.string.preference_category_about)) {
         var launcherButtonTapped by remember { mutableIntStateOf(0) }
         var showDeveloperDialog by remember { mutableStateOf(false) }
-
+        
         OptionsButton(
             stringResource(R.string.preference_launcher_version_name),
             stringResource(
@@ -712,40 +713,23 @@ fun AboutSettingsGroup(developerModeEnabled: Boolean) {
                 launcherButtonTapped = 0
             }
         }
-
- OptionsButton(
-    title = "Launcher GitHub",
-    description = "Visit the Neo Launcher repository",
-    onClick = {
-        openExternalLink(
-            context,
-            "https://github.com/Omax64MXG4ming/android-launcher"
-        )
-    }
-)
-
+// Extra Option of Android Launcher button
 OptionsButton(
-    title = "Discord",
-    description = "Join our community",
+    title = "Changelog",
+    description = "View the latest launcher changes",
     onClick = {
-        openExternalLink(
-            context,
-            "https://discord.gg/TdB33cAyMn"
-        )
+        showChangelog = true
     }
 )
 
-OptionsButton(
-    title = "Neo PS | Dashboard",
-    description = "Enter to Dashboard site",
-    onClick = {
-        openExternalLink(
-            context,
-            "https://neops.x10.mx/dashboard"
-        )
-    }
-)
-
+if (showChangelog) {
+    ChangelogDialog(
+        onDismiss = {
+            showChangelog = false
+        }
+    )
+}
+// end of Android Launcher Extra Option
         if (showDeveloperDialog) {
             DeveloperModeDialog(
                 onDismiss = {
@@ -809,9 +793,40 @@ OptionsButton(
                 ),
                 displayInline = true
             )
-        }
-        
-        
+         }
+
+   OptionsButton(
+    title = "Launcher GitHub",
+    description = "Visit the Neo Launcher repository",
+    onClick = {
+        openExternalLink(
+            context,
+            "https://github.com/Omax64MXG4ming/android-launcher"
+        )
+    }
+)
+
+OptionsButton(
+    title = "Discord",
+    description = "Join our community",
+    onClick = {
+        openExternalLink(
+            context,
+            "https://discord.gg/TdB33cAyMn"
+        )
+    }
+)
+
+OptionsButton(
+    title = "Neo PS | Dashboard",
+    description = "Enter to Dashboard site",
+    onClick = {
+        openExternalLink(
+            context,
+            "https://neops.x10.mx/dashboard"
+        )
+    }
+)     
         
     }
 }
