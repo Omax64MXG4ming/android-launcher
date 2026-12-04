@@ -34,7 +34,7 @@ class ReleaseRepository(private val httpClient: OkHttpClient) {
     private val userAgent = "okhttp/${OkHttp.VERSION} (launcher=${BuildConfig.VERSION_NAME};arch=${LaunchUtils.applicationArchitecture})"
 
     suspend fun getLatestLauncherRelease(): DownloadableLauncherRelease? {
-        val releasePath = "$GITHUB_API_BASE/repos/omax64mxg4ming/Neo-PS/releases/latest"
+        val releasePath = "$GITHUB_API_BASE/repos/omax64mxg4ming/android-launcher/releases/latest"
 
         val url = URL(releasePath)
 
