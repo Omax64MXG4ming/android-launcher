@@ -99,34 +99,70 @@ object DownloadUtils {
         return response.body
     }
 
-    suspend fun copyZipStreamToDirectory(inputStream: InputStream, output: File) = runInterruptible {
-        ZipInputStream(inputStream).use { zipStream ->
-            if (output.exists()) output.deleteRecursively()
-            output.mkdirs()
+suspend fun copyZipStreamToDirectory(
+    inputStream: InputStream,
+    output: File
+) = runInterruptible {
+    ZipInputStream(inputStream).use { zipStream ->
 
-            val canonicalOutput = output.canonicalPath
+        if (output.exists() && !output.deleteRecursively()) {
+            throw IOException("Could not clear output directory: $output")
+        }
 
-            var entry = zipStream.nextEntry
-            while (entry != null) {
-                val destination = File(output, entry.name)
-                if (!destination.canonicalPath.startsWith(canonicalOutput)) {
-                    throw IOException("attempted copy to outside of output directory: ${entry.name}")
+        if (!output.mkdirs() && !output.isDirectory) {
+            throw IOException("Could not create output directory: $output")
+        }
+
+        val canonicalOutput = output.canonicalPath
+            .trimEnd(File.separatorChar) + File.separator
+
+        var entry = zipStream.nextEntry
+
+        while (entry != null) {
+            val destination = File(output, entry.name)
+            val canonicalDestination = destination.canonicalPath
+
+            // Prevent ZIP path traversal
+            if (!canonicalDestination.startsWith(canonicalOutput)) {
+                throw IOException(
+                    "Attempted copy outside output directory: ${entry.name}"
+                )
+            }
+
+            if (entry.isDirectory) {
+                // Correctly create ZIP directory entries
+                if (!destination.mkdirs() && !destination.isDirectory) {
+                    throw IOException(
+                        "Could not create directory: $destination"
+                    )
                 }
+            } else {
+                val parent = destination.parentFile
 
-                if (destination.isDirectory) {
-                    destination.mkdirs()
-                } else {
-                    destination.parentFile?.mkdirs()
-
-                    destination.outputStream().use { destinationStream ->
-                        zipStream.copyTo(destinationStream)
+                if (parent != null) {
+                    if (!parent.mkdirs() && !parent.isDirectory) {
+                        throw IOException(
+                            "Parent is not a directory: $parent"
+                        )
                     }
                 }
 
-                entry = zipStream.nextEntry
+                if (destination.isDirectory) {
+                    throw IOException(
+                        "ZIP file conflicts with directory: $destination"
+                    )
+                }
+
+                destination.outputStream().use { destinationStream ->
+                    zipStream.copyTo(destinationStream)
+                }
             }
+
+            zipStream.closeEntry()
+            entry = zipStream.nextEntry
         }
     }
+}
 
     /**
      * Extracts a file named by zipPath from inputStream and copies it to outputStream
