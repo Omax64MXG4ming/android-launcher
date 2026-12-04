@@ -79,8 +79,9 @@ class NeoSettingsActivity : ComponentActivity() {
 fun NeoSettingsScreen(
     onBackPressedDispatcher: OnBackPressedDispatcher?
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val context = androidx.compose.ui.platform.LocalContext.current
+  
     Scaffold(
         modifier = Modifier.nestedScroll(
             scrollBehavior.nestedScrollConnection
@@ -139,6 +140,7 @@ fun NeoSettingsScreen(
                     openExternalLink(
                         context,
                         "https://neops.x10.mx/dashboard"
+    
                     )
                 }
             }
