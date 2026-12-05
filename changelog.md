@@ -1,26 +1,34 @@
-# v2.2096 - 2026-12-23
+## v2.2097 - 2026-12-4
+* Fix Save Path header to Goede.so
+* Added Changelog Window in Settings/About
+* Fixed the creation and Search of Resources directory
+* removed GeometryDash Library (Dex from APK release)
+* fixed BaseRobTopActivity .me creation and Resolver
+* Updated HTTPS links of Updates Services
+
+## v2.2096 - 2026-11-23
 Optimized game .apk file size
 Removed In Game Mod cannot Remove file With Uninstall
 Integrated INT in NeoNative for Create Cocos SaveData if use Safe Mode
 
-# 2026-11-17
+## 2026-11-17
 Only Textures For HD and UHD / -removed -* (CD)
 The "classes.dex" files of the Launcher for Android have been fixed
 The NeoNative.so files were rewritten
 Geode Loader textures were included if it cannot be downloaded
 
-# 2026-11-16
+## 2026-11-16
 Changed URL For Update APK to This Repository
 Fixed Bring Nodes For Geode And Launcher In Start Fixes by itself
 added main.cpp to check If game Enters
 
 
-# 2026-11-15
+## 2026-11-15
 added Neo PS Plus Mod Hooking (Geode Mod)
 Added Fix For Gauntlets Layer
 added Fix GET URL for Songs In Music And SFX Libraries
 
-# 2026-11-14
+## 2026-11-14
 
 Started Fusion With .xml
 added the necessary properties in libcocos2dcpp.so
