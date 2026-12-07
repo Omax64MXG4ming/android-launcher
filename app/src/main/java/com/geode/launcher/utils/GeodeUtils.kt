@@ -807,3 +807,31 @@ object GeodeUtils {
     external fun inputDeviceChanged(deviceId: Int)
     external fun inputDeviceRemoved(deviceId: Int)
 }
+
+private static boolean neoNativeLoaded = false;
+
+public static synchronized boolean initializeNeoNativeMods(
+    long hostPointer
+) {
+    try {
+        if (!neoNativeLoaded) {
+            System.loadLibrary("NeoNativeMods");
+            neoNativeLoaded = true;
+        }
+
+        return nativeInitialize(hostPointer);
+
+    } catch (UnsatisfiedLinkError error) {
+        android.util.Log.e(
+            "NeoNativeMods",
+            "Unable to load native library",
+            error
+        );
+
+        return false;
+    }
+}
+
+private static native boolean nativeInitialize(
+    long hostPointer
+);
