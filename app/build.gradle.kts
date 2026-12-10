@@ -15,7 +15,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val currentGeodeVersion = "6.1.0"
+val currentGeodeVersion = "6.0.0"
 
 abstract class DownloadVersionMetadataTask : DefaultTask() {
     @get:Input
@@ -253,7 +253,7 @@ android {
         minSdk = 24
         targetSdk = 37
         versionCode = 43
-        versionName = "22097-2"
+        versionName = "22097"
 
         vectorDrawables {
             useSupportLibrary = true
