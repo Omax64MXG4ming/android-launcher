@@ -6,6 +6,9 @@ import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.opengl.GLSurfaceView
+import android.net.Uri
+import android.provider.OpenableColumns
+import java.util.zip.ZipFile
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
@@ -79,59 +82,85 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
     private var mScreenZoom = 1.0f
     private var mScreenZoomFit = false
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        setupUIState()
-        FMOD.init(this)
+override fun onCreate(savedInstanceState: Bundle?) {
+    setupUIState()
+    FMOD.init(this)
 
-        super.onCreate(savedInstanceState)
+    super.onCreate(savedInstanceState)
 
-        // return back to main if Geometry Dash isn't found
-        if (!GamePackageUtils.isGameInstalled(packageManager)) {
-            returnToMain()
-            return
+    val importUri = if (intent?.action == Intent.ACTION_VIEW) {
+        intent.data
+    } else {
+        null
+    }
+
+    if (importUri != null) {
+        importGeodeFile(importUri)
+    } else {
+        startGame()
+    }
+}
+
+private fun startGame() {
+    if (!GamePackageUtils.isGameInstalled(packageManager)) {
+        returnToMain()
+        return
+    }
+
+    try {
+        createVersionFile()
+        tryLoadGame()
+    } catch (e: UnsatisfiedLinkError) {
+        Log.e("GeodeLauncher", "Library linkage failure", e)
+
+        val gdPackageInfo = packageManager.getPackageInfo(
+            Constants.PACKAGE_NAME, 0
+        )
+
+        val abiMismatch = GamePackageUtils.detectAbiMismatch(
+            this, gdPackageInfo, e
+        )
+
+        val is64bit = LaunchUtils.is64bit
+
+        val errorMessage = when {
+            abiMismatch && is64bit ->
+                LaunchUtils.LauncherError.LINKER_NEEDS_32BIT
+
+            abiMismatch ->
+                LaunchUtils.LauncherError.LINKER_NEEDS_64BIT
+
+            e.message?.contains("__gxx_personality_v0") == true ->
+                LaunchUtils.LauncherError.LINKER_FAILED_STL
+
+            else -> LaunchUtils.LauncherError.LINKER_FAILED
         }
 
-        try {
-            createVersionFile()
-            tryLoadGame()
-        } catch (e: UnsatisfiedLinkError) {
-            Log.e("GeodeLauncher", "Library linkage failure", e)
+        returnToMain(errorMessage, e.message, e.stackTraceToString())
+        return
 
-            // generates helpful information for use in debugging library load failures
-            val gdPackageInfo = packageManager.getPackageInfo(Constants.PACKAGE_NAME, 0)
-            val abiMismatch = GamePackageUtils.detectAbiMismatch(this, gdPackageInfo, e)
+    } catch (e: Exception) {
+        Log.e("GeodeLauncher", "Uncaught error during game load", e)
 
-            val is64bit = LaunchUtils.is64bit
-            val errorMessage = when {
-                abiMismatch && is64bit -> LaunchUtils.LauncherError.LINKER_NEEDS_32BIT
-                abiMismatch -> LaunchUtils.LauncherError.LINKER_NEEDS_64BIT
-                e.message?.contains("__gxx_personality_v0") == true ->
-                    LaunchUtils.LauncherError.LINKER_FAILED_STL
-                else -> LaunchUtils.LauncherError.LINKER_FAILED
-            }
+        returnToMain(
+            LaunchUtils.LauncherError.GENERIC,
+            e.message ?: "Unknown Exception",
+            e.stackTraceToString()
+        )
+        return
+    }
 
-            returnToMain(errorMessage, e.message, e.stackTraceToString())
-
-            return
-        } catch (e: Exception) {
-            Log.e("GeodeLauncher", "Uncaught error during game load", e)
-
-            returnToMain(
-                LaunchUtils.LauncherError.GENERIC,
-                e.message ?: "Unknown Exception",
-                e.stackTraceToString()
-            )
-
-            return
-        }
-
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+    onBackPressedDispatcher.addCallback(
+        this,
+        object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 mGLSurfaceView?.sendKeyBack()
             }
-        })
-        mGLSurfaceView?.manualBackEvents = true
-    }
+        }
+    )
+
+    mGLSurfaceView?.manualBackEvents = true
+}
 
     private fun createVersionFile() {
         val versionPath = File(filesDir, "game_version.txt")
@@ -633,7 +662,113 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
             else -> false
         }
     }
+// Import .geode file to local path
+private fun importGeodeFile(uri: Uri) {
+    Thread {
+        var temporaryFile: File? = null
 
+        try {
+            val fileName = contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.DISPLAY_NAME),
+                null,
+                null,
+                null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    cursor.getString(0)
+                } else null
+            } ?: throw IOException("Cannot determine file name")
+
+            val safeName = fileName
+                .substringAfterLast('/')
+                .substringAfterLast('\\')
+                .takeIf { it.endsWith(".geode", true) }
+                ?: throw IOException("Invalid file extension")
+
+            val modsDirectory = File(
+                LaunchUtils.getBaseDirectory(this),
+                "game/geode/mods"
+            )
+
+            if (!modsDirectory.exists() && !modsDirectory.mkdirs()) {
+                throw IOException("Cannot create Geode mods directory")
+            }
+
+            val destination = File(modsDirectory, safeName)
+
+            if (destination.exists()) {
+                throw IOException("A mod with this filename already exists")
+            }
+
+            temporaryFile = File(
+                modsDirectory,
+                ".${System.currentTimeMillis()}.importing"
+            )
+
+            contentResolver.openInputStream(uri)?.use { input ->
+                temporaryFile.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            } ?: throw IOException("Cannot read selected file")
+
+            // Validate the Geode package.
+            ZipFile(temporaryFile).use { zip ->
+                if (zip.getEntry("mod.json") == null) {
+                    throw IOException("Invalid Geode package: mod.json missing")
+                }
+            }
+
+            // Never overwrite an existing mod.
+            if (destination.exists()) {
+                throw IOException("Mod already exists")
+            }
+
+            if (!temporaryFile.renameTo(destination)) {
+                throw IOException("Could not move mod into Geode mods directory")
+            }
+
+            temporaryFile = null
+
+            runOnUiThread {
+                AlertDialog.Builder(this)
+                    .setTitle("Mod Imported!")
+                    .setMessage(
+                        "Successfully imported:\n\n$safeName\n\n" +
+                        "Would you like to start Geometry Dash now?"
+                    )
+                    .setPositiveButton("Accept") { _, _ ->
+                        startGame()
+                    }
+                    .setNegativeButton("Cancel") { _, _ ->
+                        finish()
+                    }
+                    .setOnCancelListener {
+                        finish()
+                    }
+                    .show()
+            }
+
+        } catch (e: Exception) {
+            Log.e("GeodeLauncher", "Mod import failed", e)
+
+            temporaryFile?.delete()
+
+            runOnUiThread {
+                AlertDialog.Builder(this)
+                    .setTitle("Import Failed")
+                    .setMessage(
+                        e.message ?: "Unable to import this Geode mod."
+                    )
+                    .setPositiveButton("OK") { _, _ ->
+                        finish()
+                    }
+                    .show()
+            }
+        }
+    }.start()
+}
+    
     /**
      * Copies a mod from the launcher's assets to the Geode mods directory.
      * This method is not recommended for casual use, the new mod will not be automatically removed.
