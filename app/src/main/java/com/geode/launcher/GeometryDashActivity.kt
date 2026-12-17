@@ -87,6 +87,7 @@ override fun onCreate(savedInstanceState: Bundle?) {
     FMOD.init(this)
 
     super.onCreate(savedInstanceState)
+    GeodeUtils.setContext(this)
 
     val importUri = if (intent?.action == Intent.ACTION_VIEW) {
         intent.data
@@ -193,8 +194,7 @@ private fun startGame() {
         setupRedirection(gdPackageInfo)
 
         Cocos2dxHelper.init(this, this)
-
-        GeodeUtils.setContext(this)
+        
         GeodeUtils.setCapabilityListener(this)
 
         tryLoadLibrary(gdPackageInfo, Constants.FMOD_LIB_NAME)
