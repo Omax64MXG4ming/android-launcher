@@ -135,6 +135,20 @@
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="cocos2dcpp" />
+<intent-filter>
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <data android:mimeType="*/*" />
+
+    <data android:scheme="file" />
+    <data android:scheme="content" />
+
+    <data android:pathPattern=".*\.geode" />
+    <data android:pathPattern=".*\..*\.geode" />
+    <data android:pathPattern=".*\..*\..*\.geode" />
+    <data android:pathPattern=".*\..*\..*\..*\.geode" />
+    <data android:pathPattern=".*\..*\..*\..*\..*\.geode" />
+</intent-filter>
         </activity>
         <activity
             android:name=".MainActivity"
