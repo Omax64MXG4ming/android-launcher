@@ -87,19 +87,21 @@ override fun onCreate(savedInstanceState: Bundle?) {
     FMOD.init(this)
 
     super.onCreate(savedInstanceState)
-    GeodeUtils.setContext(this)
+// Register all ActivityResult launchers before STARTED.
+BaseRobTopActivity.setCurrentActivity(this)
+GeodeUtils.setContext(this)
 
-    val importUri = if (intent?.action == Intent.ACTION_VIEW) {
-        intent.data
-    } else {
-        null
-    }
+val importUri = if (intent?.action == Intent.ACTION_VIEW) {
+    intent.data
+} else {
+    null
+}
 
-    if (importUri != null) {
-        importGeodeFile(importUri)
-    } else {
-        startGame()
-    }
+if (importUri != null) {
+    importGeodeFile(importUri)
+} else {
+    startGame()
+ }
 }
 
 private fun startGame() {
@@ -311,8 +313,6 @@ private fun startGame() {
             Environment.getExternalStorageDirectory().absolutePath
         )
         Cocos2dxHelper.nativeSetApkPath(packageInfo.applicationInfo!!.sourceDir)
-
-        BaseRobTopActivity.setCurrentActivity(this)
     }
 
     @SuppressLint("UnsafeDynamicallyLoadedCode")
