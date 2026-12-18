@@ -59,7 +59,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="geode-launcher" android:host="developer-settings" />
+                <data android:scheme="neo-launcher" android:host="developer-settings" />
             </intent-filter>
         </activity>
         <activity
@@ -72,7 +72,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="geode-launcher" android:host="logs" />
+                <data android:scheme="neo-launcher" android:host="logs" />
             </intent-filter>
         </activity>
         <activity
@@ -85,7 +85,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="geode-launcher" android:host="crashes" />
+                <data android:scheme="neo-launcher" android:host="crashes" />
             </intent-filter>
         </activity>
         <activity
@@ -98,7 +98,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="geode-launcher" android:host="geode-logs" />
+                <data android:scheme="neo-launcher" android:host="geode-logs" />
             </intent-filter>
         </activity>
         <activity
@@ -121,7 +121,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="geode-launcher" android:host="settings" />
+                <data android:scheme="neo-launcher" android:host="settings" />
             </intent-filter>
         </activity>
         <activity
@@ -135,6 +135,12 @@
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="cocos2dcpp" />
+            <intent-filter>
+ <action android:name="android.intent.action.VIEW" />
+ <category android:name="android.intent.category.DEFAULT" />
+ <category android:name="android.intent.category.BROWSABLE" />
+ <data android:scheme="neo-launcher" android:host="start" />
+            </intent-filter>
 <intent-filter>
     <action android:name="android.intent.action.VIEW" />
     <category android:name="android.intent.category.DEFAULT" />
@@ -164,7 +170,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="geode-launcher" android:host="main" />
+                <data android:scheme="neo-launcher" android:host="main" />
             </intent-filter>
         </activity>
 
@@ -185,7 +191,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="geode-launcher" android:host="main" />
+                <data android:scheme="neo-launcher" android:host="main" />
             </intent-filter>
         </activity-alias>
         <activity-alias
@@ -205,7 +211,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="geode-launcher" android:host="main" />
+                <data android:scheme="neo-launcher" android:host="main" />
             </intent-filter>
         </activity-alias>
         <activity-alias
@@ -225,7 +231,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="geode-launcher" android:host="main" />
+                <data android:scheme="neo-launcher" android:host="main" />
             </intent-filter>
         </activity-alias>
         <activity-alias
@@ -245,7 +251,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="geode-launcher" android:host="main" />
+                <data android:scheme="neo-launcher" android:host="main" />
             </intent-filter>
         </activity-alias>
         <activity-alias
@@ -265,7 +271,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="geode-launcher" android:host="main" />
+                <data android:scheme="neo-launcher" android:host="main" />
             </intent-filter>
         </activity-alias>
 
