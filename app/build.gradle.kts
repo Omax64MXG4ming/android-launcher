@@ -252,7 +252,7 @@ android {
         applicationId = "omarstudios.neo_launcher"
         minSdk = 24
         targetSdk = 37
-        versionCode = 42
+        versionCode = 43
         versionName = "22097"
 
         vectorDrawables {
