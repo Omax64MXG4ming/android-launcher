@@ -29,7 +29,7 @@ abstract class DownloadVersionMetadataTask : DefaultTask() {
         val downloadGeodeVersion = geodeVersion.get()
         val destinationFile = targetFile.get().asFile
 
-        val releaseUrl = "https://neops.x10.mx/api/loader/versions/$downloadGeodeVersion"
+        val releaseUrl = "https://neops.5v.pl/api/loader/versions/$downloadGeodeVersion"
         URI.create(releaseUrl).toURL().openStream().use { response ->
             destinationFile.outputStream().use { destination ->
                 response.copyTo(destination)
